@@ -6,7 +6,7 @@
 	<head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<title>Wedding &mdash; Y&A</title>
+	<title>Wedding &mdash; Yesudas & Aleena</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="description" content="Yesudas & Aleena" />
 	<meta name="keywords" content="Make your Presence" />
@@ -651,23 +651,43 @@ img {
 // Disable right-click
 document.addEventListener('contextmenu', e => e.preventDefault());
 
-// Gallery logic
 const items = document.querySelectorAll('#fh5co-gallery-list li');
 const modal = document.getElementById('galleryModal');
 const modalImg = document.getElementById('modal-img');
 const modalTitle = document.getElementById('modal-title');
 
-items.forEach(item => {
+let currentIndex = 0;
+let images = [];
+
+// Collect images
+items.forEach((item, index) => {
+  images.push(item.dataset.img);
+
   item.addEventListener('click', () => {
-    modal.style.display = 'flex';
-    modalImg.src = item.dataset.img;
-    modalTitle.textContent = item.dataset.title;
+    openModal(index);
   });
 });
+
+function openModal(index) {
+  currentIndex = index;
+  modal.style.display = 'flex';
+  modalImg.src = images[currentIndex];
+}
 
 function closeGalleryModal() {
   modal.style.display = 'none';
   modalImg.src = '';
+}
+
+// Next / Previous
+function showNext() {
+  currentIndex = (currentIndex + 1) % images.length;
+  modalImg.src = images[currentIndex];
+}
+
+function showPrev() {
+  currentIndex = (currentIndex - 1 + images.length) % images.length;
+  modalImg.src = images[currentIndex];
 }
 
 // Close on background click
@@ -679,7 +699,37 @@ window.onclick = e => {
 document.addEventListener("visibilitychange", () => {
   modalImg.style.filter = document.hidden ? "blur(20px)" : "blur(0)";
 });
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (modal.style.display === 'flex') {
+    if (e.key === 'ArrowRight') showNext();
+    if (e.key === 'ArrowLeft') showPrev();
+    if (e.key === 'Escape') closeGalleryModal();
+  }
+});
+
+// Touch swipe support
+let startX = 0;
+
+modalImg.addEventListener('touchstart', e => {
+  startX = e.touches[0].clientX;
+});
+
+modalImg.addEventListener('touchend', e => {
+  let endX = e.changedTouches[0].clientX;
+  let diff = startX - endX;
+
+  if (Math.abs(diff) > 50) {
+    if (diff > 0) {
+      showNext(); // swipe left
+    } else {
+      showPrev(); // swipe right
+    }
+  }
+});
 </script>
+
 
 
 	<!-- <div id="fh5co-counter" class="fh5co-bg fh5co-counter" style="background-image:url(images/img_bg_5.jpg);">
