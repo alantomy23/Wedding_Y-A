@@ -649,24 +649,20 @@ img {
 </div>
 
 <script>
-// Disable right-click
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 const items = document.querySelectorAll('#fh5co-gallery-list li');
 const modal = document.getElementById('galleryModal');
 const modalImg = document.getElementById('modal-img');
-const modalTitle = document.getElementById('modal-title');
+const modalContent = document.querySelector('.modal-content');
 
-let currentIndex = 0;
 let images = [];
+let currentIndex = 0;
 
 // Collect images
 items.forEach((item, index) => {
   images.push(item.dataset.img);
-
-  item.addEventListener('click', () => {
-    openModal(index);
-  });
+  item.addEventListener('click', () => openModal(index));
 });
 
 function openModal(index) {
@@ -680,56 +676,51 @@ function closeGalleryModal() {
   modalImg.src = '';
 }
 
-// Next / Previous
-function showNext() {
+function nextImage() {
   currentIndex = (currentIndex + 1) % images.length;
   modalImg.src = images[currentIndex];
 }
 
-function showPrev() {
+function prevImage() {
   currentIndex = (currentIndex - 1 + images.length) % images.length;
   modalImg.src = images[currentIndex];
 }
 
-// Close on background click
-window.onclick = e => {
-  if (e.target === modal) closeGalleryModal();
-};
+/* 🔥 REAL MOBILE SWIPE FIX */
+let startX = 0;
+let endX = 0;
 
-// Blur image when tab switches
-document.addEventListener("visibilitychange", () => {
-  modalImg.style.filter = document.hidden ? "blur(20px)" : "blur(0)";
+modalContent.addEventListener('touchstart', e => {
+  startX = e.touches[0].clientX;
+}, { passive: false });
+
+modalContent.addEventListener('touchmove', e => {
+  e.preventDefault(); // THIS IS THE KEY
+  endX = e.touches[0].clientX;
+}, { passive: false });
+
+modalContent.addEventListener('touchend', () => {
+  let diff = startX - endX;
+  if (Math.abs(diff) > 50) {
+    diff > 0 ? nextImage() : prevImage();
+  }
 });
 
-// Keyboard navigation
+// Tap outside to close
+modal.addEventListener('click', e => {
+  if (e.target === modal) closeGalleryModal();
+});
+
+// Keyboard support
 document.addEventListener('keydown', e => {
   if (modal.style.display === 'flex') {
-    if (e.key === 'ArrowRight') showNext();
-    if (e.key === 'ArrowLeft') showPrev();
+    if (e.key === 'ArrowRight') nextImage();
+    if (e.key === 'ArrowLeft') prevImage();
     if (e.key === 'Escape') closeGalleryModal();
   }
 });
-
-// Touch swipe support
-let startX = 0;
-
-modalImg.addEventListener('touchstart', e => {
-  startX = e.touches[0].clientX;
-});
-
-modalImg.addEventListener('touchend', e => {
-  let endX = e.changedTouches[0].clientX;
-  let diff = startX - endX;
-
-  if (Math.abs(diff) > 50) {
-    if (diff > 0) {
-      showNext(); // swipe left
-    } else {
-      showPrev(); // swipe right
-    }
-  }
-});
 </script>
+
 
 
 
